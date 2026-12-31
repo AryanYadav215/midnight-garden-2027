@@ -14,7 +14,27 @@
   const revealTitle = document.querySelector('#reveal-title');
   const cinematicCanvas = document.querySelector('#cinematic');
   const fallbackCanvas = document.querySelector('#garden');
+  const checkpoint = document.querySelector('#checkpoint');
+  const line = document.querySelector('#checkpoint-line');
+  const proceed = document.querySelector('#continue-tour');
+  const notes = [
+    ['Yo, before proceeding, wait. Have a smile on your face.', "I'm smiling"],
+    ['Yeah, you seem pretty when smiling.', 'Keep going'],
+    ['Ready to see what these flowers turn into?', 'Show me'],
+  ];
   let garden;
+
+  function showCheckpoint(index) {
+    [line.textContent, proceed.textContent] = notes[index];
+    checkpoint.hidden = false;
+    proceed.focus({ preventScroll: true });
+  }
+
+  proceed.addEventListener('click', () => {
+    checkpoint.hidden = true;
+    skip.focus({ preventScroll: true });
+    garden.resume();
+  });
 
   const fromBase64 = value => Uint8Array.from(atob(value), letter => letter.charCodeAt(0));
 
@@ -56,7 +76,8 @@
   });
 
   function showEnding() {
-    const hadFocus = document.activeElement === skip;
+    const hadFocus = document.activeElement === skip || document.activeElement === proceed;
+    checkpoint.hidden = true;
     ending.hidden = false;
     skip.hidden = true;
     if (hadFocus) replay.focus();
@@ -65,7 +86,7 @@
   function createFallback(photo) {
     cinematicCanvas.hidden = true;
     fallbackCanvas.hidden = false;
-    return window.createMidnightGarden(fallbackCanvas, photo, showEnding);
+    return window.createMidnightGarden(fallbackCanvas, photo, showEnding, showCheckpoint);
   }
 
   form.addEventListener('submit', async event => {
@@ -82,7 +103,7 @@
           garden = await window.createCinematicGarden(cinematicCanvas, photo, showEnding, () => {
             garden = createFallback(photo);
             garden.jumpToPortrait();
-          });
+          }, showCheckpoint);
           cinematicCanvas.hidden = false;
         } catch (error) {
           console.info('Using the canvas garden.', error.message);

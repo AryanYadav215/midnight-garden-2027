@@ -7,11 +7,12 @@
   <meta name="theme-color" content="#100a19">
   <meta name="description" content="A midnight garden, made just for you.">
   <title>The Midnight Garden</title>
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
   <script defer src="assets/portrait.js"></script>
-  <script defer src="garden.js?v=2"></script>
-  <script defer src="assets/cinematic.js?v=2"></script>
-  <script defer src="app.js?v=2"></script>
+  <script defer src="tour.js?v=3"></script>
+  <script defer src="garden.js?v=3"></script>
+  <script defer src="assets/cinematic.js?v=3"></script>
+  <script defer src="app.js?v=3"></script>
 </head>
 <body>
   <main>
@@ -40,6 +41,10 @@
       <canvas id="cinematic" class="garden-canvas" aria-hidden="true" hidden></canvas>
       <canvas id="garden" class="garden-canvas" aria-hidden="true" hidden></canvas>
       <p class="sr-only">The camera flies through a garden of glowing flowers. The petals rise and form a portrait from your photograph.</p>
+      <div id="checkpoint" class="checkpoint" role="group" aria-labelledby="checkpoint-line" hidden>
+        <p id="checkpoint-line"></p>
+        <button id="continue-tour" type="button" aria-describedby="checkpoint-line"></button>
+      </div>
       <div id="ending" class="ending" hidden>
         <div class="sign"><span aria-hidden="true">✦</span> Happy New Year? <span aria-hidden="true">✦</span></div>
         <button type="button" id="replay" class="scene-button">↻ <span>Replay</span></button>

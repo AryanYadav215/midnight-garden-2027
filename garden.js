@@ -278,7 +278,7 @@
     ctx.restore();
   }
 
-  function createGarden(canvas, photo, onArrival) {
+  function createGarden(canvas, photo, onArrival, onCheckpoint) {
     const ctx = canvas.getContext('2d', { alpha: false });
     const sky = createSprite(1);
     const skyCtx = sky.getContext('2d', { alpha: false });
@@ -287,7 +287,9 @@
     const plants = makeFlowerBed();
     const { petals, sample } = portraitPetals(photo);
     const movement = matchMedia('(prefers-reduced-motion: reduce)');
-    let width, height, ratio, startAt, portraitLayer, frame = 0, settled = false, frozen = false;
+    const clock = window.createGardenClock(ARRIVAL, onCheckpoint);
+    let currentTime = 0;
+    let width, height, ratio, portraitLayer, frame = 0, settled = false, frozen = false;
 
     function resize() {
       const rect = canvas.getBoundingClientRect();
@@ -321,7 +323,7 @@
         skyCtx.fillStyle = 'rgba(255, 226, 218, ' + star.opacity + ')';
         skyCtx.fillRect(star.x * width, star.y * height, star.size, star.size);
       }
-      if (frozen) render(ARRIVAL, false);
+      if (frozen || clock.paused) render(frozen ? ARRIVAL : currentTime, false);
     }
 
     function render(time, animate) {
@@ -454,10 +456,13 @@
     }
 
     function tick(now) {
-      const time = (now - startAt) / 1000;
-      render(time, true);
-      if (time >= ARRIVAL) finish();
-      frame = requestAnimationFrame(tick);
+      currentTime = clock.read(now, movement.matches);
+      render(currentTime, !movement.matches);
+      if (currentTime >= ARRIVAL) {
+        frozen = movement.matches;
+        finish();
+      }
+      if (!clock.paused && !movement.matches) frame = requestAnimationFrame(tick);
     }
 
     function jumpToPortrait() {
@@ -471,20 +476,18 @@
       cancelAnimationFrame(frame);
       settled = false;
       frozen = false;
-      if (movement.matches) {
-        jumpToPortrait();
-        return;
-      }
-      startAt = performance.now();
+      clock.reset();
       frame = requestAnimationFrame(tick);
     }
 
     resize();
     addEventListener('resize', resize);
     movement.addEventListener('change', () => {
-      if (movement.matches) jumpToPortrait();
+      if (movement.matches && !clock.paused) jumpToPortrait();
     });
-    return { play, jumpToPortrait };
+    return { play, jumpToPortrait, resume() {
+      if (clock.resume()) frame = requestAnimationFrame(tick);
+    } };
   }
 
   window.createMidnightGarden = createGarden;
