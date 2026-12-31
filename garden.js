@@ -134,6 +134,7 @@
     sample.height = height;
     const ctx = sample.getContext('2d', { willReadFrequently: true });
     const crop = { x: 650, y: 0, width: 865, height: 1050 };
+    ctx.save();
     ctx.setTransform(width / crop.width, 0, 0, height / crop.height, 0, 0);
     ctx.translate(-crop.x, -crop.y);
 
@@ -154,6 +155,7 @@
     ctx.closePath();
     ctx.clip();
     ctx.drawImage(photo, 0, 0, 1920, 1080);
+    ctx.restore();
     const pixels = ctx.getImageData(0, 0, width, height).data;
 
     const petals = [];
@@ -177,6 +179,7 @@
           u: (x + (random() - .5) * 1.5) / width,
           v: (y + (random() - .5) * 1.5) / height,
           color,
+          face: 1 - smooth(Math.hypot((x / width - .56) * 4.8, (y / height - .43) * 3.4)),
           specular: isHighlight,
           phase: random() * TAU,
           delay: random() * .37,
@@ -185,7 +188,15 @@
         });
       }
     }
-    return petals;
+    ctx.globalCompositeOperation = 'destination-in';
+    const matte = ctx.createLinearGradient(0, 0, 0, height);
+    matte.addColorStop(0, '#ffffff00');
+    matte.addColorStop(.07, '#ffffff');
+    matte.addColorStop(.82, '#ffffff');
+    matte.addColorStop(1, '#ffffff00');
+    ctx.fillStyle = matte;
+    ctx.fillRect(0, 0, width, height);
+    return { petals, sample };
   }
 
   function makeSky() {
@@ -274,7 +285,7 @@
     const stars = makeSky();
     const sprites = colors.map(flowerSprite);
     const plants = makeFlowerBed();
-    const petals = portraitPetals(photo);
+    const { petals, sample } = portraitPetals(photo);
     const movement = matchMedia('(prefers-reduced-motion: reduce)');
     let width, height, ratio, startAt, portraitLayer, frame = 0, settled = false, frozen = false;
 
@@ -357,6 +368,13 @@
       }
       ctx.globalAlpha = 1;
 
+      const resolve = smooth((time - 8.60) / 1.18);
+      if (resolve > 0) {
+        ctx.globalAlpha = resolve * .93;
+        ctx.drawImage(sample, portraitLeft, portraitTop, portraitWidth, portraitHeight);
+        ctx.globalAlpha = 1;
+      }
+
       if (time >= ARRIVAL && portraitLayer) {
         ctx.drawImage(portraitLayer, 0, 0, width, height);
       } else if (time >= 5.25) {
@@ -382,7 +400,7 @@
           const y = lerp(fromY, portraitTop + petal.v * portraitHeight, travel)
             + Math.sin(petal.phase + travel * 3) * bend * height * .20 - bend * height * .18;
           const radius = unit * petal.radius * (1 + bend * .38);
-          painter.globalAlpha = alpha;
+          painter.globalAlpha = alpha * (1 - resolve * (.35 + petal.face * .55));
           painter.fillStyle = petal.color;
           painter.beginPath();
           painter.ellipse(x, y, radius * 1.13, radius * .73, petal.phase + bend * 4, 0, TAU);

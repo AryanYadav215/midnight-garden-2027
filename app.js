@@ -12,6 +12,8 @@
   const skip = document.querySelector('#skip');
   const replay = document.querySelector('#replay');
   const revealTitle = document.querySelector('#reveal-title');
+  const cinematicCanvas = document.querySelector('#cinematic');
+  const fallbackCanvas = document.querySelector('#garden');
   let garden;
 
   const fromBase64 = value => Uint8Array.from(atob(value), letter => letter.charCodeAt(0));
@@ -53,6 +55,19 @@
     password.removeAttribute('aria-invalid');
   });
 
+  function showEnding() {
+    const hadFocus = document.activeElement === skip;
+    ending.hidden = false;
+    skip.hidden = true;
+    if (hadFocus) replay.focus();
+  }
+
+  function createFallback(photo) {
+    cinematicCanvas.hidden = true;
+    fallbackCanvas.hidden = false;
+    return window.createMidnightGarden(fallbackCanvas, photo, showEnding);
+  }
+
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (submit.disabled) return;
@@ -61,14 +76,21 @@
 
     try {
       const photo = await openPortrait(password.value);
+
+      if (window.createCinematicGarden) {
+        try {
+          garden = await window.createCinematicGarden(cinematicCanvas, photo, showEnding, () => {
+            garden = createFallback(photo);
+            garden.jumpToPortrait();
+          });
+          cinematicCanvas.hidden = false;
+        } catch (error) {
+          console.info('Using the canvas garden.', error.message);
+        }
+      }
       reveal.hidden = false;
       gate.hidden = true;
-      garden = window.createMidnightGarden(document.querySelector('#garden'), photo, () => {
-        const hadFocus = document.activeElement === skip;
-        ending.hidden = false;
-        skip.hidden = true;
-        if (hadFocus) replay.focus();
-      });
+      if (!garden) garden = createFallback(photo);
       form.reset();
       revealTitle.focus({ preventScroll: true });
       garden.play();

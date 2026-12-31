@@ -7,10 +7,11 @@
   <meta name="theme-color" content="#100a19">
   <meta name="description" content="A midnight garden, made just for you.">
   <title>The Midnight Garden</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
   <script defer src="assets/portrait.js"></script>
-  <script defer src="garden.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="garden.js?v=2"></script>
+  <script defer src="assets/cinematic.js?v=2"></script>
+  <script defer src="app.js?v=2"></script>
 </head>
 <body>
   <main>
@@ -36,7 +37,8 @@
 
     <section id="reveal" class="reveal" aria-labelledby="reveal-title" hidden>
       <h2 id="reveal-title" class="sr-only" tabindex="-1">The Midnight Garden</h2>
-      <canvas id="garden" aria-hidden="true"></canvas>
+      <canvas id="cinematic" class="garden-canvas" aria-hidden="true" hidden></canvas>
+      <canvas id="garden" class="garden-canvas" aria-hidden="true" hidden></canvas>
       <p class="sr-only">The camera flies through a garden of glowing flowers. The petals rise and form a portrait from your photograph.</p>
       <div id="ending" class="ending" hidden>
         <div class="sign"><span aria-hidden="true">✦</span> Happy New Year? <span aria-hidden="true">✦</span></div>
