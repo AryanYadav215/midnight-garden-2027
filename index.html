@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#100a19">
+  <meta name="description" content="A midnight garden, made just for you.">
+  <title>The Midnight Garden</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="assets/portrait.js"></script>
+  <script defer src="garden.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <section class="gate" id="gate" aria-labelledby="title">
+      <div class="gate-art" aria-hidden="true"></div>
+      <div class="gate-frame" aria-hidden="true"></div>
+      <div class="gate-card">
+        <div class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <h1 id="title">The Midnight<br><em>Garden</em></h1>
+        <p class="intro">A little something I grew for you.</p>
+        <form id="unlock" autocomplete="off">
+          <label for="password">Password</label>
+          <div class="password-field">
+            <input id="password" type="password" required placeholder="Enter your password" autocapitalize="none" spellcheck="false" aria-describedby="status">
+            <button id="show-password" type="button" aria-label="Show password">Show</button>
+          </div>
+          <button class="unlock-button" id="unlock-button" type="submit">Enter the garden <span aria-hidden="true">↗</span></button>
+          <p id="status" class="status" role="status"></p>
+        </form>
+        <noscript><p class="status">Enable JavaScript to open the garden.</p></noscript>
+      </div>
+    </section>
+
+    <section id="reveal" class="reveal" aria-labelledby="reveal-title" hidden>
+      <h2 id="reveal-title" class="sr-only" tabindex="-1">The Midnight Garden</h2>
+      <canvas id="garden" aria-hidden="true"></canvas>
+      <p class="sr-only">The camera flies through a garden of glowing flowers. The petals rise and form a portrait from your photograph.</p>
+      <div id="ending" class="ending" hidden>
+        <div class="sign"><span aria-hidden="true">✦</span> Happy New Year? <span aria-hidden="true">✦</span></div>
+        <button type="button" id="replay" class="scene-button">↻ <span>Replay</span></button>
+      </div>
+      <button type="button" id="skip" class="scene-button skip">Skip to portrait <span aria-hidden="true">→</span></button>
+    </section>
+  </main>
+</body>
+</html>
